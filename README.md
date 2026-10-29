@@ -116,6 +116,32 @@ data:
   video_id: "dQw4w9WgXcQ"
 ```
 
+### `unifi_display.switch_mode`
+
+Switch the display mode. After `load_website` the display stays in `web` mode,
+and `launch_app` with `com.ubnt.connect.signage` is not supported on every device
+(a UC-Cast answers "not supported by device"). Switching back to `digitalSignage`
+resumes the playlist the device remembers.
+Note: `switch` also turns the screen on. To end with the screen off, wait ~10 s
+and then turn the display power switch off.
+
+```yaml
+service: unifi_display.switch_mode
+data:
+  mode: digitalSignage   # or: web, youtube (UC-Display also: protect, app)
+```
+
+### `unifi_display.play_playlist`
+
+Play a Connect playlist, the same call as "Direct assign" in the Connect UI.
+In `web` mode this has no visible effect; call `switch_mode` first.
+
+```yaml
+service: unifi_display.play_playlist
+data:
+  playlist_id: "dcc16f88-d908-4618-969d-b748100ed946"
+```
+
 ---
 
 ## Shell script workaround

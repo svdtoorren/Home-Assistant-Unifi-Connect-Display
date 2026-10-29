@@ -42,6 +42,7 @@ SUPPORTED_ACTIONS = [
     "stop_app",
     "load_youtube",
     "switch",
+    "play",
     "rotate",
     "signage_screen_fit",
 ]
@@ -88,6 +89,12 @@ SWITCH_ACTION_PAIRS = [
 SERVICE_LAUNCH_APP = "launch_app"
 SERVICE_LOAD_WEBSITE = "load_website"
 SERVICE_LOAD_YOUTUBE = "load_youtube"
+SERVICE_SWITCH_MODE = "switch_mode"
+SERVICE_PLAY_PLAYLIST = "play_playlist"
+
+# Modes accepted by the "switch" action (UC-Cast; UC-Display also knows
+# "protect" and "app", the controller validates per device type)
+DISPLAY_MODES = ["digitalSignage", "web", "youtube", "protect", "app"]
 
 # Error strings used in config flow
 ERROR_CANNOT_CONNECT = "cannot_connect"

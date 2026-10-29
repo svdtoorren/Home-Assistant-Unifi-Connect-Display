@@ -19,3 +19,17 @@ load_youtube:
       description: "The YouTube video ID (the part after ?v= in the URL)"
       example: "dQw4w9WgXcQ"
 
+
+switch_mode:
+  description: "Switch the display to another mode, e.g. back to digital signage after load_website"
+  fields:
+    mode:
+      description: "digitalSignage, web or youtube (UC-Display also: protect, app)"
+      example: "digitalSignage"
+
+play_playlist:
+  description: "Play a Connect playlist on the display (same as 'Direct assign' in the Connect UI)"
+  fields:
+    playlist_id:
+      description: "ID of the playlist (from the Connect UI URL or the device shadow)"
+      example: "dcc16f88-d908-4618-969d-b748100ed946"

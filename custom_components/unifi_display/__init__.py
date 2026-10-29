@@ -21,10 +21,13 @@ from .const import (
     CONF_USERNAME,
     CONF_VERIFY_SSL,
     DEFAULT_SCAN_INTERVAL,
+    DISPLAY_MODES,
     DOMAIN,
     SERVICE_LAUNCH_APP,
     SERVICE_LOAD_WEBSITE,
     SERVICE_LOAD_YOUTUBE,
+    SERVICE_PLAY_PLAYLIST,
+    SERVICE_SWITCH_MODE,
 )
 
 _LOGGER = logging.getLogger(__name__)
@@ -34,6 +37,8 @@ PLATFORMS = ["sensor", "number", "switch", "select", "button"]
 SERVICE_LOAD_WEBSITE_SCHEMA = vol.Schema({vol.Required("url"): cv.string})
 SERVICE_LAUNCH_APP_SCHEMA = vol.Schema({vol.Required("app_id"): cv.string})
 SERVICE_LOAD_YOUTUBE_SCHEMA = vol.Schema({vol.Required("video_id"): cv.string})
+SERVICE_SWITCH_MODE_SCHEMA = vol.Schema({vol.Required("mode"): vol.In(DISPLAY_MODES)})
+SERVICE_PLAY_PLAYLIST_SCHEMA = vol.Schema({vol.Required("playlist_id"): cv.string})
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
@@ -105,6 +110,16 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
             for entry_data in hass.data[DOMAIN].values():
                 await entry_data["api"].send_action("load_youtube", {"video_id": video_id})
 
+        async def _handle_switch_mode(call: ServiceCall) -> None:
+            mode = call.data["mode"]
+            for entry_data in hass.data[DOMAIN].values():
+                await entry_data["api"].send_action("switch", {"mode": mode})
+
+        async def _handle_play_playlist(call: ServiceCall) -> None:
+            playlist_id = call.data["playlist_id"]
+            for entry_data in hass.data[DOMAIN].values():
+                await entry_data["api"].send_action("play", {"playlistId": playlist_id})
+
         hass.services.async_register(
             DOMAIN, SERVICE_LOAD_WEBSITE, _handle_load_website, schema=SERVICE_LOAD_WEBSITE_SCHEMA
         )
@@ -113,6 +128,12 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         )
         hass.services.async_register(
             DOMAIN, SERVICE_LOAD_YOUTUBE, _handle_load_youtube, schema=SERVICE_LOAD_YOUTUBE_SCHEMA
+        )
+        hass.services.async_register(
+            DOMAIN, SERVICE_SWITCH_MODE, _handle_switch_mode, schema=SERVICE_SWITCH_MODE_SCHEMA
+        )
+        hass.services.async_register(
+            DOMAIN, SERVICE_PLAY_PLAYLIST, _handle_play_playlist, schema=SERVICE_PLAY_PLAYLIST_SCHEMA
         )
 
     return True
@@ -130,5 +151,7 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
             hass.services.async_remove(DOMAIN, SERVICE_LOAD_WEBSITE)
             hass.services.async_remove(DOMAIN, SERVICE_LAUNCH_APP)
             hass.services.async_remove(DOMAIN, SERVICE_LOAD_YOUTUBE)
+            hass.services.async_remove(DOMAIN, SERVICE_SWITCH_MODE)
+            hass.services.async_remove(DOMAIN, SERVICE_PLAY_PLAYLIST)
     return unload_ok
 
